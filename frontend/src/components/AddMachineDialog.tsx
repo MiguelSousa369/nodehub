@@ -3,7 +3,11 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n'
 import { downloadInstaller, getInstallerStatus } from '../services/api'
 import type { InstallerStatus } from '../types'
+import { copyText } from '../utils/clipboard'
 import Dialog from './Dialog'
+
+/** Runs the installer when Windows blocks scripts; it asks for administrator rights by itself. */
+const RUN_COMMAND = String.raw`powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\nodehub-install.ps1"`
 
 interface AddMachineDialogProps {
   open   : boolean
@@ -15,10 +19,12 @@ export default function AddMachineDialog({ open, onClose }: AddMachineDialogProp
   const { t } = useI18n()
   const [status, setStatus] = useState<InstallerStatus | null>(null)
   const [error, setError]   = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (!open) return
     setError(null)
+    setCopied(false)
     getInstallerStatus().then(setStatus).catch((e: Error) => setError(e.message))
   }, [open])
 
@@ -27,6 +33,15 @@ export default function AddMachineDialog({ open, onClose }: AddMachineDialogProp
       await downloadInstaller()
     } catch (e) {
       setError((e as Error).message)
+    }
+  }
+
+  async function copyCommand() {
+    try {
+      await copyText(RUN_COMMAND)
+      setCopied(true)
+    } catch {
+      setError(t.common.copyFailed)
     }
   }
 
@@ -43,7 +58,14 @@ export default function AddMachineDialog({ open, onClose }: AddMachineDialogProp
           )}
           {error && <div className="mt-2 text-danger dark:text-danger-dark">{error}</div>}
         </li>
-        <li>{t.addMachine.step2}</li>
+        <li>
+          {t.addMachine.step2}
+          <div className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">{t.addMachine.blocked}</div>
+          <div className="mt-1 flex items-start gap-2">
+            <code className="min-w-0 flex-1 break-all rounded-md border border-slate-200 bg-slate-50 px-2 py-1.5 font-mono text-[12px] dark:border-slate-700 dark:bg-slate-800/60">{RUN_COMMAND}</code>
+            <button className="btn shrink-0" onClick={copyCommand}>{copied ? t.addMachine.copiedShort : t.addMachine.copy}</button>
+          </div>
+        </li>
         <li>{t.addMachine.step3}</li>
       </ol>
       <p className="mt-4 text-[13px] text-slate-500 dark:text-slate-400">{t.addMachine.warning}</p>

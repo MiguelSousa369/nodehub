@@ -72,7 +72,8 @@ machine or client name:
    If the button is disabled, the dialog lists what's missing in the configuration.
 2. Take the file to the client PC (remote session, USB drive, email) and **right-click → Run with
    PowerShell**. Accept the administrator prompt. Nothing needs to be typed.
-   Details of what it changes: [client-installer.md](client-installer.md).
+   If Windows blocks the script, copy the command shown in the dialog and run it in PowerShell
+   on the client PC. Details of what it changes: [client-installer.md](client-installer.md).
 3. Within 30 seconds the machine shows up under **Unassigned**. Click **Configure**:
    - **Client:** pick an existing client or type a new one (letter case doesn't matter).
    - **Name (optional):** how the team calls it, e.g. *PC-PEDRO*. The machine keeps its name in the

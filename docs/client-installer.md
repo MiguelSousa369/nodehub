@@ -16,6 +16,16 @@ filled in:
 On the client PC: **right-click → Run with PowerShell**, accept the administrator prompt. It
 elevates itself and needs no input. A log is written to `C:\ProgramData\nodehub\install.log`.
 
+If Windows blocks the script (*running scripts is disabled on this system*), run it from
+PowerShell instead. The **Add machine** dialog has this command with a **Copy** button; it doesn't
+change the PC's execution policy, and the installer still asks for administrator rights:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\nodehub-install.ps1"
+```
+
+(Change the path if the file is somewhere else.)
+
 Unattended (e.g. over an existing SSH or RMM session, already elevated):
 
 ```powershell
