@@ -31,7 +31,8 @@
 | **Sync keys** does nothing | The `nodehub://` protocol isn't registered on this PC (`.\launcher\register-protocol.ps1`) or the CLI isn't built (`npm run build:cli` in `backend\`). |
 | Sync: *None of this PC's keys is in the team list* | Add this PC's key (`%USERPROFILE%\.ssh\*.pub`) in **My SSH keys** first, so the sync doesn't lock this PC out. |
 | *Test SSH*: timeout or an error | Machine offline, or `sshd` stopped, or the firewall rule missing. Check the machine in the Tailscale console. *Test SSH* only checks that the SSH server answers (through `tailscale nc`), not your key. |
-| `Host key verification failed` | The machine was reinstalled. Remove its line from `%USERPROFILE%\.ssh\known_hosts` (`ssh-keygen -R <host>`). |
+| `Host key verification failed` on a new machine | The first connection from this PC, with an older `CLAUDE.md` whose SSH check didn't accept new machines. Update nodehub (`git pull`), or connect once with `ssh -o StrictHostKeyChecking=accept-new nodehub@<host> hostname`. |
+| `Host key verification failed` / *REMOTE HOST IDENTIFICATION HAS CHANGED* on a known machine | The machine's key changed, usually because Windows was reinstalled. If that's the case, remove the old key with `ssh-keygen -R <host>` and connect again. If nothing was reinstalled, find out why before connecting. |
 | Warning about *post-quantum key exchange* | Harmless: the client PC has an older OpenSSH. |
 
 ## Client installer

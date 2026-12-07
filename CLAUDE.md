@@ -31,9 +31,11 @@ When that happens:
    If it says *This PC is not connected* or *was disconnected*, ask the technician to run `.\nodehub.cmd login` themselves: it opens the browser so they can approve this PC. Don't run it for them and never ask for tokens in the chat.
 2. **Check that the machine responds:**
    ```
-   ssh -o ConnectTimeout=10 -o BatchMode=yes <user>@<host> hostname
+   ssh -o ConnectTimeout=10 -o BatchMode=yes -o StrictHostKeyChecking=accept-new <user>@<host> hostname
    ```
+   The first connection to a machine saves its host key; after that, a different key is refused.
    If it fails, run `tailscale status` and tell the technician whether the machine is offline or it's an SSH problem.
+   If it fails with *Host key verification failed* or *REMOTE HOST IDENTIFICATION HAS CHANGED*, stop: the machine's key changed (e.g. Windows was reinstalled). Tell the technician; don't remove the saved key yourself.
 3. **Ask what the problem is** (if not stated yet) and only then start.
 
 Use the history: if the same problem happened before, say so and start from what worked last time.
