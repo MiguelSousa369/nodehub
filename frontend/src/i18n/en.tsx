@@ -310,7 +310,7 @@ export const en = {
     notesPlaceholder : 'e.g. Front desk PC',
     testSsh          : 'Test SSH',
     testing          : 'Testing…',
-    sshOk            : (hostname: string) => `Connection OK (${hostname}).`,
+    sshOk            : (server: string) => `SSH is reachable (${server}). Each technician's key is checked when a session starts.`,
     sshTimeout       : 'No response (timeout).',
   },
 

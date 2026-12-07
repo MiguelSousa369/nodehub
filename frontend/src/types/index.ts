@@ -34,7 +34,7 @@ export interface MachineConfigInput {
 export interface SshTestResult {
   ok     : boolean
   kind   : 'ok' | 'timeout' | 'error'
-  detail : string   // hostname when ok, OpenSSH's error line otherwise
+  detail : string   // SSH server software when ok (e.g. OpenSSH_for_Windows_9.5), the error otherwise
   message: string   // English summary
 }
 

@@ -187,8 +187,8 @@ flowchart LR
 ```
 
 - The **server** keeps the dashboard, the database (users, machines, history) and the installer.
-- **Claude runs on each technician's PC**, with that technician's SSH key. The server never connects
-  to client PCs (except the optional *Test SSH*, see [Good to know](#53-good-to-know)).
+- **Claude runs on each technician's PC**, with that technician's SSH key. The server never logs in
+  to client PCs: it has no SSH key.
 
 ### 5.1 The server (once)
 
@@ -272,9 +272,9 @@ history, users and the installer all work from the browser.
   reverse proxy with a certificate in front of it (and add its name to `ALLOWED_HOSTS`).
 - **Sign-in protection** works per username (5 wrong passwords in 15 minutes) and per PC address
   (20 in 15 minutes), and every sign-in is in `backend\logs\audit.log` with the address.
-- **Test SSH** (in the machine's edit dialog) runs on the server, with the SSH key of the Windows
-  account running nodehub there. If that key isn't on the client PCs it reports *Permission denied*;
-  that only affects the test, not helpdesk sessions.
+- **Test SSH** (in the machine's edit dialog) runs on the server: it checks, through Tailscale, that
+  the machine's SSH server answers. It doesn't use a key; each technician's key is checked from their
+  own PC when a session starts.
 - **Team language, users and history** are shared: everyone sees the same machines and sessions,
   each session under the technician whose PC recorded it.
 

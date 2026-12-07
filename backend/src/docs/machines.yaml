@@ -138,16 +138,12 @@ paths:
 
   /api/machines/{host}/ssh-test:
     post:
-      summary: Test the SSH connection (runs `hostname`)
-      description: Only for machines in the tailnet with the client tag (`CLIENT_TAG`).
+      summary: Check that the machine's SSH server answers
+      description: >-
+        Connects to port 22 through Tailscale (`tailscale nc`) and reads the SSH banner. No SSH key is
+        used, so it works on an office server too; each technician's key is checked from their own PC
+        when a session starts. Only for machines in the tailnet with the client tag (`CLIENT_TAG`).
       parameters: [{ $ref: '#/components/parameters/Host' }]
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                sshUser: { type: string, default: nodehub }
       responses:
         '200':
           description: Result of the test.
@@ -158,7 +154,7 @@ paths:
                 properties:
                   ok:      { type: boolean }
                   kind:    { type: string, enum: [ok, timeout, error] }
-                  detail:  { type: string, description: The machine's hostname when ok; OpenSSH's error line otherwise. }
+                  detail:  { type: string, description: "The SSH server software when ok (e.g. OpenSSH_for_Windows_9.5); the error otherwise." }
                   message: { type: string, description: English summary. }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }

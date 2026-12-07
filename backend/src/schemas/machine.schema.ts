@@ -32,12 +32,7 @@ export const MachineConfigSchema = z.object({
   notes  : z.string().trim().max(500).regex(SAFE_TEXT, 'Notes contain forbidden characters.').default(''),
 });
 
-export const SshTestSchema = z.object({
-  sshUser: SshUserSchema.default(DEFAULT_SSH_USER),
-});
-
 export type MachineConfig = z.infer<typeof MachineConfigSchema>;
-export type SshTestInput  = z.infer<typeof SshTestSchema>;
 
 // ---------------------------------------------------------------------------
 // Response shape: Tailscale state + configuration

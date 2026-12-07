@@ -39,10 +39,10 @@ export default function MachineFormDialog({ machine, clients, onClose, onSaved }
     if (!machine) return
     setFeedback({ text: t.machineForm.testing, kind: 'info' })
     try {
-      const r = await testSsh(machine.host, sshUser.trim())
+      const r = await testSsh(machine.host)
       const text = r.kind === 'ok' ? t.machineForm.sshOk(r.detail)
         : r.kind === 'timeout' ? t.machineForm.sshTimeout
-        : r.detail   // OpenSSH's own message
+        : r.detail   // Tailscale's own message
       setFeedback({ text, kind: r.ok ? 'ok' : 'error' })
     } catch (e) {
       setFeedback({ text: (e as Error).message, kind: 'error' })

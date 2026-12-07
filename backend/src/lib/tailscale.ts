@@ -10,7 +10,7 @@ export function clientTag(): string {
   return process.env.CLIENT_TAG ?? 'tag:client';
 }
 
-function tailscaleBin(): string {
+export function tailscaleBin(): string {
   return process.env.TAILSCALE_BIN
     ?? path.join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Tailscale', 'tailscale.exe');
 }

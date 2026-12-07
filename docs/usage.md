@@ -81,7 +81,7 @@ machine or client name:
      the history use, so you can change the friendly name at any time.
    - **SSH user:** leave `nodehub` (the account the installer creates).
    - **Notes:** optional, e.g. *Front desk PC*.
-   - **Test SSH** checks the connection before saving.
+   - **Test SSH** checks that the machine's SSH server answers, through Tailscale.
 4. **Save.** The machine moves to its client and gets the *Open in Claude* button.
 
 > The installer contains a key to the support network and deletes itself when it finishes.

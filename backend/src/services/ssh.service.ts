@@ -1,37 +1,63 @@
-import { execFile } from 'child_process';
+import { spawn } from 'child_process';
+
+import { tailscaleBin } from '../lib/tailscale';
 
 export interface SshTestResult {
   ok     : boolean;
   /** ok | timeout | error: lets the dashboard word the result in the team language */
   kind   : 'ok' | 'timeout' | 'error';
-  /** The machine's hostname when ok; OpenSSH's own error line otherwise */
+  /** The machine's SSH server (e.g. OpenSSH_for_Windows_9.5) when ok; the error otherwise */
   detail : string;
   message: string;
 }
 
-/** Runs `hostname` on the machine over SSH (key only, no prompts). */
-export function testSsh(host: string, sshUser: string): Promise<SshTestResult> {
-  const args = [
-    '-o', 'BatchMode=yes',
-    '-o', 'ConnectTimeout=8',
-    '-o', 'StrictHostKeyChecking=accept-new',
-    `${sshUser}@${host}`,
-    'hostname',
-  ];
+const TIMEOUT_MS = 10_000;
 
+/**
+ * Checks that the machine's SSH server answers, through Tailscale itself (`tailscale nc <host> 22`)
+ * and reading the SSH banner. It needs no SSH key and works wherever nodehub runs, including a
+ * server with Tailscale in userspace mode, where programs like ssh can't reach the tailnet.
+ * Each technician's key is checked from their own PC when a session starts (CLAUDE.md, step 2).
+ */
+export function testSsh(host: string): Promise<SshTestResult> {
   return new Promise((resolve) => {
-    execFile('ssh', args, { timeout: 20_000, encoding: 'utf-8' }, (err, stdout, stderr) => {
-      if (!err) {
-        const hostname = stdout.trim();
-        return resolve({ ok: true, kind: 'ok', detail: hostname, message: `Connection OK (${hostname}).` });
+    let output = '';
+    let errors = '';
+    let done = false;
+
+    const child = spawn(tailscaleBin(), ['nc', host, '22'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    const finish = (result: SshTestResult) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      child.kill();
+      resolve(result);
+    };
+    const timer = setTimeout(
+      () => finish({ ok: false, kind: 'timeout', detail: '', message: 'No response (timeout).' }),
+      TIMEOUT_MS,
+    );
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      output += chunk.toString('latin1');
+      const banner = output.split(/\r?\n/).find((l) => l.startsWith('SSH-'));
+      if (banner) {
+        // "SSH-2.0-OpenSSH_for_Windows_9.5" -> "OpenSSH_for_Windows_9.5"
+        const software = banner.trim().split('-').slice(2).join('-').slice(0, 100);
+        finish({ ok: true, kind: 'ok', detail: software, message: `SSH server answers (${software}).` });
+      } else if (output.length > 4096) {
+        finish({ ok: false, kind: 'error', detail: 'Port 22 answered, but not with SSH.', message: 'Port 22 answered, but not with SSH.' });
       }
-      if ((err as NodeJS.ErrnoException & { killed?: boolean }).killed) {
-        return resolve({ ok: false, kind: 'timeout', detail: '', message: 'No response (timeout).' });
-      }
-      // Skip OpenSSH warning banners (lines starting with **)
-      const lines = stderr.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('**'));
-      const detail = lines[lines.length - 1] ?? `Failed (${err.message}).`;
-      resolve({ ok: false, kind: 'error', detail, message: detail });
+    });
+    child.stderr.on('data', (chunk: Buffer) => { errors += chunk.toString(); });
+    child.on('error', (err) => {
+      const detail = `Could not run Tailscale (${err.message}).`;
+      finish({ ok: false, kind: 'error', detail, message: detail });
+    });
+    child.on('close', () => {
+      const lines = errors.split(/\r?\n/).filter((l) => l.trim());
+      const detail = lines[lines.length - 1]?.slice(0, 300) ?? 'The connection closed without an SSH answer.';
+      finish({ ok: false, kind: 'error', detail, message: detail });
     });
   });
 }

@@ -107,10 +107,8 @@ export async function deleteMachine(host: string): Promise<void> {
   return handleResponse(await fetch(machinePath(host), { method: 'DELETE', headers: headers() }))
 }
 
-export async function testSsh(host: string, sshUser: string): Promise<SshTestResult> {
-  return handleResponse(await fetch(`${machinePath(host)}/ssh-test`, {
-    method: 'POST', headers: headers(json), body: JSON.stringify({ sshUser }),
-  }))
+export async function testSsh(host: string): Promise<SshTestResult> {
+  return handleResponse(await fetch(`${machinePath(host)}/ssh-test`, { method: 'POST', headers: headers(json), body: '{}' }))
 }
 
 export async function getMachine(host: string): Promise<MachineDetail> {

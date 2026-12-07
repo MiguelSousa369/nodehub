@@ -14,6 +14,7 @@ process.env.PUBLIC_KEYS_DIR = keysDir;
 
 vi.mock('../src/lib/tailscale', () => ({
   clientTag: () => 'tag:client',
+  tailscaleBin: () => 'tailscale',
   getPeers: vi.fn(async () => [
     { host: 'srv-a',     ip: '100.64.0.1', os: 'windows', online: true, lastSeen: null, tags: ['tag:client'], created: '2026-01-01T00:00:00Z' },
     { host: 'new-pc',    ip: '100.64.0.2', os: 'windows', online: true, lastSeen: null, tags: ['tag:client'], created: '2026-11-20T10:00:00Z' },

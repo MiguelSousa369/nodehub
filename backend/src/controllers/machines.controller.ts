@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 
-import { HostParamsSchema, MachineConfigSchema, SshTestSchema } from '../schemas/machine.schema';
+import { HostParamsSchema, MachineConfigSchema } from '../schemas/machine.schema';
 import * as machineService from '../services/machine.service';
 import { testSsh } from '../services/ssh.service';
 import { audit } from '../utils/audit';
@@ -58,9 +58,8 @@ export async function remove(req: Request, res: Response, next: NextFunction) {
 export async function sshTest(req: Request, res: Response, next: NextFunction) {
   try {
     const { host } = HostParamsSchema.parse(req.params);
-    const { sshUser } = SshTestSchema.parse(req.body ?? {});
     const peer = await machineService.findClientPeer(host);   // only client machines in the tailnet
-    res.json(await testSsh(peer.host, sshUser));
+    res.json(await testSsh(peer.host));
   } catch (err) {
     next(err);
   }

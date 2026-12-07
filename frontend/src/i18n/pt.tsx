@@ -311,7 +311,7 @@ export const pt: Messages = {
     notesPlaceholder : 'ex.: PC da receção',
     testSsh          : 'Testar SSH',
     testing          : 'A testar…',
-    sshOk            : (hostname: string) => `Ligação OK (${hostname}).`,
+    sshOk            : (server: string) => `SSH acessível (${server}). A chave de cada técnico é verificada ao iniciar a sessão.`,
     sshTimeout       : 'Sem resposta (tempo esgotado).',
   },
 

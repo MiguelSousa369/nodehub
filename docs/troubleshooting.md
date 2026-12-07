@@ -27,10 +27,10 @@
 
 | Symptom | Cause / fix |
 |---|---|
-| *Test SSH*: `Permission denied (publickey…)` | The key isn't on the machine: add it in **My SSH keys** and **Sync keys** (from a PC that has access). On a server, *Test SSH* uses the server's own key: add it as a service key. Check the SSH user (`nodehub`). |
+| SSH: `Permission denied (publickey…)` | Your key isn't on the machine: add it in **My SSH keys** and **Sync keys** (from a PC that has access). Check the SSH user (`nodehub`). |
 | **Sync keys** does nothing | The `nodehub://` protocol isn't registered on this PC (`.\launcher\register-protocol.ps1`) or the CLI isn't built (`npm run build:cli` in `backend\`). |
 | Sync: *None of this PC's keys is in the team list* | Add this PC's key (`%USERPROFILE%\.ssh\*.pub`) in **My SSH keys** first, so the sync doesn't lock this PC out. |
-| *Test SSH*: timeout | Machine offline, or `sshd` stopped, or the firewall rule missing. Check the machine in the Tailscale console. |
+| *Test SSH*: timeout or an error | Machine offline, or `sshd` stopped, or the firewall rule missing. Check the machine in the Tailscale console. *Test SSH* only checks that the SSH server answers (through `tailscale nc`), not your key. |
 | `Host key verification failed` | The machine was reinstalled. Remove its line from `%USERPROFILE%\.ssh\known_hosts` (`ssh-keygen -R <host>`). |
 | Warning about *post-quantum key exchange* | Harmless: the client PC has an older OpenSSH. |
 

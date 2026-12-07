@@ -46,7 +46,7 @@ token.
 | `PUT` | `/api/machines/:host` | session | Configure / edit `{ client, displayName?, sshUser?, notes? }` |
 | `DELETE` | `/api/machines/:host` | session | Remove the configuration (history is kept) |
 | `PUT` | `/api/machines/:host/profile` | any | `{ profile }` (Markdown) |
-| `POST` | `/api/machines/:host/ssh-test` | session | `{ sshUser? }` → `{ ok, kind, detail, message }` |
+| `POST` | `/api/machines/:host/ssh-test` | session | Checks that the SSH server answers (`tailscale nc`) → `{ ok, kind, detail, message }` |
 | **Sessions** | | | |
 | `GET` | `/api/sessions` | any | All sessions; filters `host`, `technicianId`, `result`, `q`, `limit`, `offset` |
 | `PATCH` | `/api/sessions/:id` | any (author or admin) | Correct a session: only the fields sent change (`summary`, `problem`, `diagnosis`, `actions`, `result`, `pending`) |
