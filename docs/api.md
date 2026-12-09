@@ -58,8 +58,8 @@ token.
 | `POST` | `/api/keys` | session | `{ name, publicKey, userId? }`: your own key; admins may set `userId` (or `null` for a service key) |
 | `DELETE` | `/api/keys/:id` | session | Remove one of your keys (admins: any). Client PCs drop it on the next `nodehub keys sync` |
 | **Installer** | | | |
-| `GET` | `/api/installer/status` | session | `{ ready, missing[] }` (codes: `TAILSCALE_AUTHKEY`, `PUBLIC_KEYS`, `INSTALLER_TEMPLATE`, `CLIENT_TAG`) |
-| `GET` | `/api/installer` | session | Download `nodehub-install.ps1` (contains the Tailscale auth key) |
+| `GET` | `/api/installer/status?os=windows\|linux` | session | `{ ready, missing[] }` (codes: `TAILSCALE_AUTHKEY`, `PUBLIC_KEYS`, `INSTALLER_TEMPLATE`, `CLIENT_TAG`) |
+| `GET` | `/api/installer?os=windows\|linux` | session | Download `nodehub-install.ps1` (default) or `nodehub-install.sh`; contains the Tailscale auth key |
 
 ## Errors
 

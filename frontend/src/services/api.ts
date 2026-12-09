@@ -1,6 +1,6 @@
 import { getMessages } from '../i18n'
 import type {
-  AccessToken, AuthUser, CliLoginRequest, InstallerStatus, LoginResponse, MachineConfigInput, MachineDetail, MachineList,
+  AccessToken, AuthUser, CliLoginRequest, InstallerOs, InstallerStatus, LoginResponse, MachineConfigInput, MachineDetail, MachineList,
   PublicKey, SessionFilters, SessionList, Settings, SshTestResult, Technician, User, UserInput,
 } from '../types'
 
@@ -183,16 +183,16 @@ export async function removeKey(id: number): Promise<void> {
 // Installer
 // ---------------------------------------------------------------------------
 
-export async function getInstallerStatus(): Promise<InstallerStatus> {
-  return handleResponse(await fetch(`${BASE}/installer/status`, { headers: headers() }))
+export async function getInstallerStatus(os: InstallerOs): Promise<InstallerStatus> {
+  return handleResponse(await fetch(`${BASE}/installer/status?os=${os}`, { headers: headers() }))
 }
 
 /** Downloads the installer (needs the auth header, so a plain link won't do). */
-export async function downloadInstaller(): Promise<void> {
-  const res = await fetch(`${BASE}/installer`, { headers: headers() })
+export async function downloadInstaller(os: InstallerOs): Promise<void> {
+  const res = await fetch(`${BASE}/installer?os=${os}`, { headers: headers() })
   if (!res.ok) await handleResponse(res)
   const url = URL.createObjectURL(await res.blob())
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'nodehub-install.ps1' })
+  const a = Object.assign(document.createElement('a'), { href: url, download: os === 'linux' ? 'nodehub-install.sh' : 'nodehub-install.ps1' })
   a.click()
   URL.revokeObjectURL(url)
 }

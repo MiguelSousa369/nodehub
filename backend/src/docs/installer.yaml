@@ -1,7 +1,17 @@
+components:
+  parameters:
+    InstallerOs:
+      name: os
+      in: query
+      schema: { type: string, enum: [windows, linux], default: windows }
+      description: The client PC's system.
+
 paths:
   /api/installer/status:
     get:
       summary: Whether the client installer can be generated
+      parameters:
+        - { $ref: '#/components/parameters/InstallerOs' }
       responses:
         '200':
           description: Installer status.
@@ -21,13 +31,16 @@ paths:
   /api/installer:
     get:
       summary: Download the client installer
-      description: PowerShell script with the Tailscale auth key and the SSH public keys filled in.
+      description: PowerShell script (Windows) or bash script (Linux) with the Tailscale auth key, the SSH public keys, the client tag and the team language filled in.
+      parameters:
+        - { $ref: '#/components/parameters/InstallerOs' }
       responses:
         '200':
-          description: nodehub-install.ps1
+          description: nodehub-install.ps1 or nodehub-install.sh
           content:
             application/octet-stream:
               schema: { type: string, format: binary }
+        '400': { description: VALIDATION_ERROR (unknown os) }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/SessionRequired' }
         '409':

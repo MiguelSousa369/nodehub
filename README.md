@@ -71,7 +71,7 @@ updates every client PC.
 | **Dashboard** | Every client machine grouped by client, with live online/offline status from Tailscale. Built for many clients: collapsible groups, search, status filters and sorting. |
 | **Quick search** | Ctrl+K on any page: type a machine's name, press Enter, and Claude opens on it. |
 | **One-click sessions** | *Open in Claude* opens a terminal with Claude Code already connected to the machine. |
-| **Zero-typing onboarding** | Download the installer, run it on the client PC, pick the client and a friendly name (e.g. *PC-PEDRO*). New machines are marked *New*. |
+| **Zero-typing onboarding** | Download the installer (Windows or Linux), run it on the client PC, pick the client and a friendly name (e.g. *PC-PEDRO*). New machines are marked *New*. |
 | **History** | Session log per machine and across all clients, grouped by day, with search and filters. Claude can correct a session after recording it. |
 | **Machine profiles** | Role, hardware, important software and quirks, kept up to date by Claude. |
 | **English or Portuguese** | One switch for the team: dashboard, records written by Claude, CLI and client installer. Each person can also pick their own dashboard language. |

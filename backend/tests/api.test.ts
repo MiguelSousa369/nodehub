@@ -466,6 +466,30 @@ describe('installer', () => {
       .buffer(true).parse((r, cb) => { const c: Buffer[] = []; r.on('data', (d: Buffer) => c.push(d)); r.on('end', () => cb(null, Buffer.concat(c))); });
     expect((res.body as Buffer).toString('utf-8')).toContain("$Language   = 'pt'");
   });
+
+  it('builds the Linux installer: bash, LF, keys one per line', async () => {
+    const status = await request(app).get('/api/installer/status?os=linux').set(as(techToken));
+    expect(status.body).toEqual({ ready: true, missing: [] });
+
+    const res = await request(app).get('/api/installer?os=linux').set(as(techToken))
+      .buffer(true).parse((r, cb) => { const c: Buffer[] = []; r.on('data', (d: Buffer) => c.push(d)); r.on('end', () => cb(null, Buffer.concat(c))); });
+    expect(res.status).toBe(200);
+    expect(res.headers['content-disposition']).toContain('nodehub-install.sh');
+    const body = res.body as Buffer;
+    expect(body[0]).toBe('#'.charCodeAt(0));   // no BOM: the shebang comes first
+    const text = body.toString('utf-8');
+    expect(text).not.toContain('\r');
+    expect(text).toContain("AUTH_KEY='tskey-auth-kTEST123-abcDEF'");
+    expect(text).toMatch(/PUBLIC_KEYS='[^']*ssh-ed25519 AAAATEST tech[^']*'/);
+    expect(text).toContain("CLIENT_TAG='tag:client'");
+    expect(text).toContain("LANGUAGE='en'");
+    expect(text).not.toContain('__NODEHUB_');
+  });
+
+  it('rejects an unknown installer OS', async () => {
+    const res = await request(app).get('/api/installer?os=macos').set(as(techToken));
+    expect(res.status).toBe(400);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -601,7 +625,7 @@ describe('sessions', () => {
     expect(res.body).toMatchObject({ host: 'srv-a', client: 'Client A', result: 'FIXED', technician: { name: 'Tech' } });
 
     const detail = await request(app).get('/api/machines/srv-a').set(as(token));
-    expect(detail.body).toMatchObject({ client: 'Client A', totalSessions: 1 });
+    expect(detail.body).toMatchObject({ client: 'Client A', totalSessions: 1, os: 'windows' });   // os from Tailscale
     expect(detail.body.recentSessions[0].summary).toBe('Disk full');
   });
 

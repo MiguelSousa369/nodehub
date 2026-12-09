@@ -44,8 +44,9 @@ The server in mode B should be always on, with a **fixed IP** (or a DHCP reserva
 run Linux (e.g. Ubuntu): see [Server on Linux](#server-on-linux); on Linux, Docker Engine replaces
 Docker Desktop, or PostgreSQL can be installed directly.
 
-Client machines need Windows 10 1809+ / Windows Server 2019+ (for the built-in OpenSSH Server)
-and internet access during installation.
+Client machines need Windows 10 1809+ / Windows Server 2019+ (for the built-in OpenSSH Server), or
+Linux with systemd (Debian, Ubuntu, Fedora, RHEL, openSUSE, Arch…), and internet access during
+installation. See [Client installer](client-installer.md).
 
 ---
 
@@ -384,7 +385,8 @@ Then **Sync keys** (on the Users page or in My SSH keys), on a PC that **already
 opens a window on that PC which checks every online client PC, shows what would change
 (`+1 −0`), and asks before applying. Offline machines are listed as skipped: sync again later.
 From a terminal it's the same: `.\nodehub.cmd keys sync` (`--dry-run` to only look, `--yes` to
-skip the question). New installers always include the active keys.
+skip the question). It works on Windows and Linux client PCs (on Linux it rewrites
+`~nodehub/.ssh/authorized_keys`). New installers always include the active keys.
 
 Safety: the server never connects to client PCs; the sync runs on a technician's PC. It refuses to
 run with no active keys, and refuses if none of the keys of the PC running it would stay (it would

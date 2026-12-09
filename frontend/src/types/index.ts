@@ -38,6 +38,9 @@ export interface SshTestResult {
   message: string   // English summary
 }
 
+/** The client PC's system: the installer is a PowerShell script for Windows, a bash script for Linux. */
+export type InstallerOs = 'windows' | 'linux'
+
 /** What still has to be configured before the installer can be generated. */
 export type MissingSetting = 'TAILSCALE_AUTHKEY' | 'PUBLIC_KEYS' | 'INSTALLER_TEMPLATE' | 'CLIENT_TAG'
 

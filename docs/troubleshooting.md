@@ -37,14 +37,19 @@
 
 ## Client installer
 
-See [client-installer.md → Requirements and known limitations](client-installer.md#requirements-and-known-limitations).
-The log on the client PC is `C:\ProgramData\nodehub\install.log`.
+See [client-installer.md](client-installer.md) → Requirements and known limitations, for
+[Windows](client-installer.md#windows) and [Linux](client-installer.md#linux).
+The log on the client PC is `C:\ProgramData\nodehub\install.log` (Windows) or
+`/var/log/nodehub-install.log` (Linux, root only).
 
 | Symptom | Cause / fix |
 |---|---|
 | *Could not install OpenSSH Server through Windows Update* | Windows Update is blocked/WSUS. Allow it temporarily or install Win32-OpenSSH manually, then re-run. |
 | *tailscale up failed* | Auth key expired or revoked (generate a new one and update `.env`), or the PC is signed in to another tailnet. |
 | The machine kept its old name | Expected: if it was already on the tailnet with the client tag, the installer leaves Tailscale untouched. |
+| Linux: *Unsupported package manager* / *does not use systemd* | The distribution isn't supported by the script; follow its steps by hand ([Linux: what it changes](client-installer.md#linux)). |
+| Linux: *The SSH configuration is not valid; the previous one was restored* | `sshd -t` rejected `sshd_config` with the nodehub block (often an existing error in the file, or a very old OpenSSH). Run `sudo sshd -t` to see why. SSH was left as it was. |
+| Linux: SSH as `nodehub` gives `Permission denied` | Check `/home/nodehub/.ssh/authorized_keys` (owner `nodehub`, mode 600). The `nodehub` user is only let in from the tailnet: from the LAN it is always refused. |
 
 ## CLI and connecting a PC
 

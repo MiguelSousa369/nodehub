@@ -67,17 +67,22 @@ machine or client name:
 
 ## Adding a machine
 
-1. **+ Add machine → Download installer.** The file (`nodehub-install.ps1`) already contains the
-   Tailscale auth key, the technicians' SSH keys and the client tag.
+1. **+ Add machine**, pick the client PC's system (**Windows** or **Linux**), **Download installer.**
+   The file (`nodehub-install.ps1` or `nodehub-install.sh`) already contains the Tailscale auth key,
+   the technicians' SSH keys and the client tag.
    If the button is disabled, the dialog lists what's missing in the configuration.
-2. Take the file to the client PC (remote session, USB drive, email) and **right-click → Run with
-   PowerShell**. Accept the administrator prompt. Nothing needs to be typed.
-   If Windows blocks the script, copy the command shown in the dialog and run it in PowerShell
-   on the client PC. Details of what it changes: [client-installer.md](client-installer.md).
+2. Take the file to the client PC (remote session, USB drive, email):
+   - **Windows:** **right-click → Run with PowerShell**. Accept the administrator prompt. Nothing
+     needs to be typed. If Windows blocks the script, copy the command shown in the dialog and run
+     it in PowerShell on the client PC.
+   - **Linux:** in a terminal in the file's folder, run `sudo bash nodehub-install.sh` (the dialog
+     has a **Copy** button).
+
+   Details of what it changes: [client-installer.md](client-installer.md).
 3. Within 30 seconds the machine shows up under **Unassigned**. Click **Configure**:
    - **Client:** pick an existing client or type a new one (letter case doesn't matter).
    - **Name (optional):** how the team calls it, e.g. *PC-PEDRO*. The machine keeps its name in the
-     tailnet (the Windows computer name in lowercase, e.g. `desktop-7f3k2lq`), which is what SSH and
+     tailnet (the computer name in lowercase, e.g. `desktop-7f3k2lq`), which is what SSH and
      the history use, so you can change the friendly name at any time.
    - **SSH user:** leave `nodehub` (the account the installer creates).
    - **Notes:** optional, e.g. *Front desk PC*.

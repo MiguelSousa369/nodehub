@@ -282,16 +282,20 @@ export const pt: Messages = {
 
   addMachine: {
     title        : 'Adicionar máquina',
+    system       : 'Sistema do PC do cliente',
     download     : 'Descarregar instalador',
     notConfigured: 'Ainda falta configurar:',
     missing      : {
       TAILSCALE_AUTHKEY : 'TAILSCALE_AUTHKEY no backend/.env.',
       PUBLIC_KEYS       : 'Pelo menos uma chave SSH pública em public-keys/*.pub.',
-      INSTALLER_TEMPLATE: 'O modelo do instalador (installer/install-client.ps1).',
+      INSTALLER_TEMPLATE: 'O modelo do instalador (installer/install-client.ps1, ou install-client.sh para Linux).',
       CLIENT_TAG        : 'Um CLIENT_TAG válido no backend/.env (ex.: tag:client).',
     } as Record<string, string>,
     step2        : <>Leve o ficheiro para o PC do cliente e faça <b>botão direito → Executar com o PowerShell</b>. Aceite o pedido de administrador. Não é preciso escrever nada.</> as ReactNode,
     blocked      : 'Se o Windows bloquear o script, abra o PowerShell no PC do cliente e execute:',
+    step2Linux   : <>Leve o ficheiro para o PC do cliente (Debian, Ubuntu, Fedora, openSUSE, Arch… com systemd). É preciso uma conta com <b>sudo</b>.</> as ReactNode,
+    runLinux     : 'Abra um terminal na pasta do ficheiro e execute:',
+    linuxNote    : 'Instala o Tailscale e o OpenSSH Server e cria o utilizador nodehub (sudo, só com chave e só acessível a partir da rede de suporte). As definições de SSH dos outros utilizadores não são alteradas.',
     copy         : 'Copiar',
     copiedShort  : 'Copiado',
     step3        : <>Quando terminar, a máquina aparece aqui em <b>Por atribuir</b> (em menos de 30 segundos). Carregue em <b>Configurar</b> e escolha o cliente.</> as ReactNode,

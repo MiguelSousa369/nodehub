@@ -281,16 +281,20 @@ export const en = {
 
   addMachine: {
     title        : 'Add machine',
+    system       : 'Client PC system',
     download     : 'Download installer',
     notConfigured: 'Not configured yet:',
     missing      : {
       TAILSCALE_AUTHKEY : 'TAILSCALE_AUTHKEY in backend/.env.',
       PUBLIC_KEYS       : 'At least one SSH public key in public-keys/*.pub.',
-      INSTALLER_TEMPLATE: 'Installer template (installer/install-client.ps1).',
+      INSTALLER_TEMPLATE: 'Installer template (installer/install-client.ps1, or install-client.sh for Linux).',
       CLIENT_TAG        : 'A valid CLIENT_TAG in backend/.env (e.g. tag:client).',
     } as Record<string, string>,
     step2        : <>Take the file to the client PC and <b>right-click → Run with PowerShell</b>. Accept the administrator prompt. Nothing needs to be typed.</> as ReactNode,
     blocked      : 'If Windows blocks the script, open PowerShell on the client PC and run:',
+    step2Linux   : <>Take the file to the client PC (Debian, Ubuntu, Fedora, openSUSE, Arch… with systemd). You need an account with <b>sudo</b>.</> as ReactNode,
+    runLinux     : 'Open a terminal in the folder with the file and run:',
+    linuxNote    : 'It installs Tailscale and OpenSSH Server and creates the nodehub user (sudo, key only, reachable only from the support network). The SSH settings of other users are not changed.',
     copy         : 'Copy',
     copiedShort  : 'Copied',
     step3        : <>When it finishes, the machine shows up here under <b>Unassigned</b> (within 30 seconds). Click <b>Configure</b> and pick the client.</> as ReactNode,
