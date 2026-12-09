@@ -17,7 +17,7 @@ import os from 'os';
 import path from 'path';
 import readline from 'readline';
 
-import { keyBody, ownPublicKeys, syncKeys, SyncTarget } from './keys-sync';
+import { keyBody, ownPublicKeys, syncKeys, syncOs, SyncTarget } from './keys-sync';
 import { apiErrorText, cliLanguage, clientTagFromServer, m, resultWord, setClientTag, setCliLanguage } from './messages';
 
 // ---------------------------------------------------------------------------
@@ -201,7 +201,7 @@ async function cmdWhoami(quiet: boolean) {
 
 async function cmdMachine(host: string, json: boolean) {
   const machine = await api<{
-    host: string; displayName: string; client: string; sshUser: string; notes: string; profile: string;
+    host: string; displayName: string; client: string; sshUser: string; notes: string; profile: string; os: string | null;
     recentSessions: Session[]; totalSessions: number;
   }>('GET', `/api/machines/${encodeURIComponent(host)}`);
   if (json) return console.log(JSON.stringify(machine, null, 2));
@@ -212,6 +212,7 @@ async function cmdMachine(host: string, json: boolean) {
   if (machine.displayName) console.log(`${t.name}: ${machine.displayName}`);
   console.log(`${t.client}: ${machine.client}`);
   console.log(`${t.sshUser}: ${machine.sshUser}`);
+  if (machine.os) console.log(`${t.os}: ${machine.os}`);
   if (machine.notes) console.log(`${t.notes}: ${machine.notes}`);
   console.log(`\n## ${t.profile}\n\n${machine.profile || t.emptyProfile}`);
   console.log(`\n## ${t.recentSessions(machine.recentSessions.length, machine.totalSessions)}`);
@@ -259,7 +260,7 @@ function confirm(question: string): Promise<boolean> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   return new Promise((resolve) => rl.question(question, (answer) => { rl.close(); resolve(/^[ys]/i.test(answer.trim())); }));
 }
-interface MachineRow { host: string; displayName: string; sshUser: string | null; configured: boolean; online: boolean }
+interface MachineRow { host: string; displayName: string; sshUser: string | null; configured: boolean; online: boolean; os: string | null }
 
 /**
  * nodehub keys: the team list.
@@ -292,7 +293,7 @@ async function cmdKeys(positional: string[], flags: Record<string, string | true
   const { machines } = await api<{ machines: MachineRow[] }>('GET', '/api/machines');
   const configured = machines.filter((mc) => mc.configured && (!onlyHost || mc.host.toLowerCase() === onlyHost));
   const targets: SyncTarget[] = configured.filter((mc) => mc.online)
-    .map((mc) => ({ host: mc.host, label: mc.displayName ? `${mc.displayName} (${mc.host})` : mc.host, sshUser: mc.sshUser ?? 'nodehub' }));
+    .map((mc) => ({ host: mc.host, label: mc.displayName ? `${mc.displayName} (${mc.host})` : mc.host, sshUser: mc.sshUser ?? 'nodehub', os: syncOs(mc.os) }));
   const offline = configured.length - targets.length;
 
   if (targets.length === 0) {

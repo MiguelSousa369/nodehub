@@ -50,7 +50,7 @@ PC forget its token.
 | `login [--url URL] [--name PC-NAME] [--no-browser]` | Connect this PC (approve it in the browser) |
 | `logout` | Forget this PC's token (disconnect it in the dashboard to revoke it) |
 | `whoami [--quiet]` | Show which account this PC is connected as (`--quiet`: exit code only) |
-| `machine <host> [--json]` | Client, SSH user, notes, profile and the 10 latest sessions |
+| `machine <host> [--json]` | Client, SSH user, system (windows / linux), notes, profile and the 10 latest sessions |
 | `history <host> [--limit 50] [--json]` | Session history of a machine |
 | `log <host> --file session.json` | Record a session from a JSON file |
 | `log <host> --summary "..." --result fixed [--problem ...] [--diagnosis ...] [--actions ...] [--pending ...]` | Record a session from flags |
@@ -59,7 +59,7 @@ PC forget its token.
 | `profile <host> --file profile.md` | Replace the machine profile (Markdown) |
 | `profile <host> --text "..."` | Same, from text |
 | `keys` | List the team's SSH keys with owner, and which are not applied (inactive accounts) |
-| `keys sync [--host <h>] [--dry-run] [--yes] [--force]` | Make every online client PC accept exactly the active keys, over SSH from this PC. In a terminal it previews the changes and asks first (`--yes` skips the question); `--dry-run` only shows them; `--host` limits it to one machine; `--force` skips the "your own key must stay" check. The dashboard's **Sync keys** button opens this in a window. Not for Claude: the technician runs it |
+| `keys sync [--host <h>] [--dry-run] [--yes] [--force]` | Make every online client PC (Windows or Linux) accept exactly the active keys, over SSH from this PC. In a terminal it previews the changes and asks first (`--yes` skips the question); `--dry-run` only shows them; `--host` limits it to one machine; `--force` skips the "your own key must stay" check. The dashboard's **Sync keys** button opens this in a window. Not for Claude: the technician runs it |
 | `language` | Print the team language (`en` or `pt`) |
 | `launcher-info` | Print the team language and client tag (`pt tag:client`); used by the `nodehub://` launcher |
 

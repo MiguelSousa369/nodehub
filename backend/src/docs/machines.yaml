@@ -65,6 +65,7 @@ paths:
                   sshUser:        { type: string }
                   notes:          { type: string }
                   profile:        { type: string, description: Markdown. }
+                  os:             { type: string, nullable: true, description: 'Operating system as Tailscale reports it (windows, linux); null if unknown.' }
                   updatedAt:      { type: string, format: date-time }
                   recentSessions: { type: array, items: { $ref: '#/components/schemas/Session' } }
                   totalSessions:  { type: integer }

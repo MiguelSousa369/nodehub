@@ -7,17 +7,23 @@ import path from 'path';
 // "nodehub keys sync": make client PCs accept exactly the team's SSH keys.
 //
 // Runs on a technician PC that already has access (the server never connects to client PCs).
-// For each machine it connects with this PC's SSH key and rewrites
-// C:\ProgramData\ssh\administrators_authorized_keys with the team list, so added keys start working
-// and removed keys stop working. Keys added by hand on a machine are removed too: the list in the
-// dashboard is the only source of truth.
+// For each machine it connects with this PC's SSH key and rewrites the file of accepted keys with
+// the team list, so added keys start working and removed keys stop working:
+//   Windows: C:\ProgramData\ssh\administrators_authorized_keys
+//   Linux  : ~/.ssh/authorized_keys of the SSH user (nodehub)
+// Keys added by hand on a machine are removed too: the list in the dashboard is the only source of
+// truth.
 // ---------------------------------------------------------------------------
 
 export interface SyncTarget {
   host   : string;
   label  : string;   // friendly name or host, for output
   sshUser: string;
+  os     : 'windows' | 'linux';
 }
+
+/** Tailscale's OS name ("linux", "windows", ...) → how to sync it. Unknown: Windows, as before. */
+export const syncOs = (os: string | null | undefined): SyncTarget['os'] => (os === 'linux' ? 'linux' : 'windows');
 
 export interface SyncResult {
   target : SyncTarget;
@@ -61,12 +67,40 @@ if (-not $${dryRun ? 'true' : 'false'}) {
 `;
 }
 
+/**
+ * bash run on a Linux client PC, as the SSH user: rewrites its own ~/.ssh/authorized_keys.
+ * Same output as the PowerShell version. Keys never contain quotes or line breaks (validated by the server).
+ */
+export function remoteScriptLinux(keys: string[], dryRun: boolean): string {
+  return `set -e
+ak="$HOME/.ssh/authorized_keys"
+new=$(cat <<'NODEHUB_KEYS'
+${keys.join('\n')}
+NODEHUB_KEYS
+)
+body() { awk 'NF >= 2 { print $1 " " $2 }' | sort -u; }
+old_b=$( { [ -f "$ak" ] && cat "$ak"; } | body)
+new_b=$(printf '%s\\n' "$new" | body)
+added=$(comm -13 <(printf '%s\\n' "$old_b") <(printf '%s\\n' "$new_b") | grep -c . || true)
+removed=$(comm -23 <(printf '%s\\n' "$old_b") <(printf '%s\\n' "$new_b") | grep -c . || true)
+if [ "$added" = 0 ] && [ "$removed" = 0 ]; then echo 'NODEHUB unchanged 0 0'; exit 0; fi
+if [ ${dryRun ? 1 : 0} = 0 ]; then
+  mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+  printf '%s\\n' "$new" > "$ak.nodehub-tmp" && chmod 600 "$ak.nodehub-tmp" && mv -f "$ak.nodehub-tmp" "$ak"
+fi
+echo "NODEHUB updated $added $removed"
+`;
+}
+
 function syncOne(target: SyncTarget, keys: string[], dryRun: boolean): Promise<SyncResult> {
-  const encoded = Buffer.from(remoteScript(keys, dryRun), 'utf16le').toString('base64');
+  const command = target.os === 'linux'
+    // base64 so no quoting reaches the remote shell
+    ? `echo ${Buffer.from(remoteScriptLinux(keys, dryRun), 'utf-8').toString('base64')} | base64 -d | bash`
+    : `powershell -NoProfile -NonInteractive -EncodedCommand ${Buffer.from(remoteScript(keys, dryRun), 'utf16le').toString('base64')}`;
   const args = [
     '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'StrictHostKeyChecking=accept-new',
     `${target.sshUser}@${target.host}`,
-    `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`,
+    command,
   ];
   return new Promise((resolve) => {
     const child = spawn('ssh', args, { windowsHide: true });

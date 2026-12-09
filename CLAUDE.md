@@ -35,7 +35,7 @@ When that happens:
    ```
    The first connection to a machine saves its host key; after that, a different key is refused.
    If it fails, run `tailscale status` and tell the technician whether the machine is offline or it's an SSH problem.
-   If it fails with *Host key verification failed* or *REMOTE HOST IDENTIFICATION HAS CHANGED*, stop: the machine's key changed (e.g. Windows was reinstalled). Tell the technician; don't remove the saved key yourself.
+   If it fails with *Host key verification failed* or *REMOTE HOST IDENTIFICATION HAS CHANGED*, stop: the machine's key changed (e.g. the system was reinstalled). Tell the technician; don't remove the saved key yourself.
 3. **Ask what the problem is** (if not stated yet) and only then start.
 
 Use the history: if the same problem happened before, say so and start from what worked last time.
@@ -44,7 +44,10 @@ Use the history: if the same problem happened before, say so and start from what
 
 ## Running commands
 
-The machines run Windows with OpenSSH Server and PowerShell as the default shell:
+`nodehub machine` shows the machine's system (*System: windows* or *linux*). If it doesn't, check
+with `ssh <user>@<host> uname -s` (prints `Linux`; on Windows it fails).
+
+**Windows** machines run OpenSSH Server with PowerShell as the default shell:
 
 ```
 ssh <user>@<host> "Get-Service | Where-Object Status -eq 'Stopped'"
@@ -56,6 +59,16 @@ For long commands or lots of quoting, write a local script, copy it and run it:
 scp script.ps1 <user>@<host>:C:/Windows/Temp/nodehub.ps1
 ssh <user>@<host> powershell -NoProfile -ExecutionPolicy Bypass -File C:/Windows/Temp/nodehub.ps1
 ```
+
+**Linux** machines run bash; the `nodehub` user has `sudo` without a password. Use `sudo -n` for
+what needs root (`-n` fails instead of waiting for a password):
+
+```
+ssh <user>@<host> "systemctl --failed; df -h"
+ssh <user>@<host> "sudo -n journalctl -p err -b --no-pager | tail -50"
+```
+
+For long commands: `scp script.sh <user>@<host>:/tmp/nodehub.sh` and `ssh <user>@<host> bash /tmp/nodehub.sh`.
 
 At the end of the session, delete any temporary scripts you copied to the machine.
 
@@ -75,6 +88,9 @@ At the end of the session, delete any temporary scripts you copied to the machin
 - Windows Defender status: signatures, real-time protection, detected threats (`Get-MpComputerStatus`, `Get-MpThreatDetection`).
 - Local accounts and members of the Administrators group.
 - A Defender **quick scan** (`Start-MpScan -ScanType QuickScan`).
+- On Linux, the equivalents: `systemctl` status, `journalctl` (reading), `df`, `free`, `ps`, `ss`,
+  the package manager's list of installed packages and pending updates (without installing), and
+  `sudo -n` for reading what needs root.
 
 ## What you must ask about first
 
@@ -91,8 +107,8 @@ Anything that **changes** the machine or affects the user. Explain what you will
 ## What you never do
 
 - Disable the antivirus or the firewall.
-- Touch the **Tailscale** or **OpenSSH** configuration, the **`nodehub`** user or the `nodehub-SSH` firewall rule: that would cut the support team's access.
-- Run `nodehub keys sync` or edit `administrators_authorized_keys`: the team's SSH keys are managed by an admin in the dashboard.
+- Touch the **Tailscale** or **OpenSSH** configuration, the **`nodehub`** user or the `nodehub-SSH` firewall rule: that would cut the support team's access. On Linux that also means `/etc/sudoers.d/nodehub`, the `nodehub` block in `/etc/ssh/sshd_config` and the firewall rule for SSH from the tailnet.
+- Run `nodehub keys sync` or edit `administrators_authorized_keys` (on Linux, `~nodehub/.ssh/authorized_keys`): the team's SSH keys are managed by an admin in the dashboard.
 - Delete user data (documents, databases, email).
 - Copy client data off the machine, except logs the technician asked for diagnosis.
 - Write passwords, keys or tokens into session records, profiles or files in this repository.

@@ -1,5 +1,6 @@
 import { Prisma } from '../generated/prisma/client';
 import prisma from '../lib/prisma';
+import { getPeers } from '../lib/tailscale';
 import { CreateSessionInput, SessionQuery, SessionView, UpdateSessionInput } from '../schemas/session.schema';
 import { Role } from '../schemas/user.schema';
 import { HttpError } from '../utils/http-error';
@@ -103,7 +104,11 @@ export async function getMachineDetail(host: string) {
   });
   if (!machine) return null;
 
-  const { sessions, total } = await listSessions({ host: machine.host, limit: 10, offset: 0 });
+  const [{ sessions, total }, os] = await Promise.all([
+    listSessions({ host: machine.host, limit: 10, offset: 0 }),
+    // windows / linux, as Tailscale reports it; null if Tailscale can't be read or the machine left
+    getPeers().then((peers) => peers.find((p) => p.host.toLowerCase() === machine.host.toLowerCase())?.os ?? null, () => null),
+  ]);
   return {
     host          : machine.host,
     displayName   : machine.displayName,
@@ -111,6 +116,7 @@ export async function getMachineDetail(host: string) {
     sshUser       : machine.sshUser,
     notes         : machine.notes,
     profile       : machine.profile,
+    os,
     updatedAt     : machine.updatedAt,
     recentSessions: sessions,
     totalSessions : total,
